@@ -56,24 +56,21 @@ export function saveCiclo() { writeJSON(STORAGE_CICLO_KEY, state.ciclo); }
 
 export function getAllEntries() {
   const remote = Array.isArray(state.remoteEntries) ? state.remoteEntries.slice().reverse() : [];
-  const seenIds = new Set();
-  const seenKeys = new Set();
-  const out = [];
+  const norm = it => Object.assign({}, it, { data: formatDateBR(it.data), valor: roundCents(it.valor) });
+  const valid = it => it && toCents(it.valor) !== 0;
 
-  for (const arr of [state.addedEntries, remote]) {
-    for (const it of arr) {
-      if (!it || toCents(it.valor) === 0) continue;
-      const norm = Object.assign({}, it, { data: formatDateBR(it.data), valor: roundCents(it.valor) });
-      const id = String(norm.id || "").trim();
-      const key = dedupKey(norm);
-      if (id && seenIds.has(id)) continue;
-      if (seenKeys.has(key)) continue;
-      if (id) seenIds.add(id);
-      seenKeys.add(key);
-      out.push(norm);
-    }
-  }
-  return out;
+  // A planilha é a fonte da verdade: lançamentos idênticos dela (ex.: duas passagens de R$ 5,40 no mesmo dia) são todos reais.
+  const remoteNorm = remote.filter(valid).map(norm);
+  const remoteKeys = new Set(remoteNorm.map(dedupKey));
+  const remoteIds = new Set(remoteNorm.map(it => String(it.id || "").trim()).filter(Boolean));
+
+  // Só os lançamentos locais (ainda não sincronizados) são conferidos contra a planilha para evitar duplicar
+  const local = state.addedEntries.filter(valid).map(norm).filter(it => {
+    const id = String(it.id || "").trim();
+    return !(id && remoteIds.has(id)) && !remoteKeys.has(dedupKey(it));
+  });
+
+  return local.concat(remoteNorm);
 }
 
 export function groupCategories(entries) {
