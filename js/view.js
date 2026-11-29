@@ -297,6 +297,13 @@ export function renderApp() {
         <button type="button" class="btn-ghost" data-action="close-open" ${state.isClosing ? "disabled" : ""}>Fechar fatura</button>
       </div>
       <div class="tabular" style="margin-top:2px;font-size:28px;font-weight:800;letter-spacing:-0.02em;">${formatBRL(grandTotal)}</div>
+      <div class="surface tabular" style="margin-top:8px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-size:11px;color:#9a9aa6;">${evMain.meta1.ok ? "Ainda pode gastar (Meta 1)" : "Acima da Meta 1"}</div>
+          <div style="font-size:11px;color:#71717a;">Teto ${formatBRL(evMain.meta1.limite)}${totalGuardadoMain > 0 ? " · líquido do guardado" : ""}</div>
+        </div>
+        <div style="font-size:20px;font-weight:800;color:${evMain.meta1.ok ? "#34d399" : "#f43f5e"};">${formatBRL(Math.abs(evMain.meta1.saldo))}</div>
+      </div>
       <div class="tabular" style="font-size:12px;color:#9a9aa6;">${entries.length} lançamentos · Crédito: ${formatBRL(creditTotal)} · Débito: ${formatBRL(debitTotal)}</div>
       ${netLine}${metaChips}
       ${closesText ? `<div style="margin-top:2px;font-size:11px;color:#71717a;">${esc(closesText)}</div>` : ""}
