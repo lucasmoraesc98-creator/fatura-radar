@@ -413,6 +413,14 @@ function obterAbaGuardado_() {
   return sh;
 }
 
+// O Sheets converte "2026-12" digitado na planilha em data; volta para a chave "YYYY-MM".
+function cicloChave_(v) {
+  if (Object.prototype.toString.call(v) === "[object Date]" && !isNaN(v.getTime())) {
+    return Utilities.formatDate(v, TZ, "yyyy-MM");
+  }
+  return String(v).trim();
+}
+
 function lerGuardado_() {
   const sh = obterAbaGuardado_();
   const ultima = sh.getLastRow();
@@ -420,7 +428,7 @@ function lerGuardado_() {
   return sh.getRange(2, 1, ultima - 1, CABECALHO_GUARDADO.length).getValues()
     .filter(function (r) { return String(r[0]).trim() && numero_(r[4]) !== 0; })
     .map(function (r) {
-      return { id: String(r[0]), data: fmtDataBR_(r[1]), ciclo: String(r[2]), desc: String(r[3]), valor: arredondar_(numero_(r[4])) };
+      return { id: String(r[0]), data: fmtDataBR_(r[1]), ciclo: cicloChave_(r[2]), desc: String(r[3]), valor: arredondar_(numero_(r[4])) };
     });
 }
 
